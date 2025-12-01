@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "name": "Matcha Latte",
+    "category": "Matcha",
+    "description": "Premium Japanese matcha green tea with steamed milk",
+    "price": 450,
+    "image": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 2,
+    "name": "Iced Matcha",
+    "category": "Matcha",
+    "description": "Refreshing cold matcha with ice and a hint of sweetness",
+    "price": 400,
+    "image": "https://images.unsplash.com/photo-1577482956192-8a5457ab6fb4?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 3,
+    "name": "Matcha Frappe",
+    "category": "Matcha",
+    "description": "Blended matcha with ice, milk, and whipped cream",
+    "price": 500,
+    "image": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 4,
+    "name": "Caramel Frappe",
+    "category": "Frappe",
+    "description": "Rich coffee frappe with caramel syrup and whipped cream",
+    "price": 550,
+    "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 5,
+    "name": "Mocha Frappe",
+    "category": "Frappe",
+    "description": "Chocolate and coffee blended with ice and cream",
+    "price": 550,
+    "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 6,
+    "name": "Vanilla Frappe",
+    "category": "Frappe",
+    "description": "Smooth vanilla frappe with ice and topped with cream",
+    "price": 500,
+    "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 7,
+    "name": "Espresso",
+    "category": "Classic Coffee",
+    "description": "Strong and bold Italian espresso shot",
+    "price": 250,
+    "image": "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 8,
+    "name": "Cappuccino",
+    "category": "Classic Coffee",
+    "description": "Espresso with steamed milk foam and a dusting of cocoa",
+    "price": 400,
+    "image": "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 9,
+    "name": "Americano",
+    "category": "Classic Coffee",
+    "description": "Espresso shots with hot water for a smooth finish",
+    "price": 300,
+    "image": "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 10,
+    "name": "Latte",
+    "category": "Classic Coffee",
+    "description": "Smooth espresso with steamed milk and delicate foam",
+    "price": 450,
+    "image": "https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 11,
+    "name": "Turkish Coffee",
+    "category": "Classic Coffee",
+    "description": "Traditional strong coffee with authentic preparation",
+    "price": 350,
+    "image": "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 12,
+    "name": "Croissant Breakfast",
+    "category": "Breakfast",
+    "description": "Buttery croissant with eggs, cheese, and fresh vegetables",
+    "price": 650,
+    "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 13,
+    "name": "Full English Breakfast",
+    "category": "Breakfast",
+    "description": "Eggs, sausages, baked beans, toast, and hash browns",
+    "price": 850,
+    "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 14,
+    "name": "Pancake Stack",
+    "category": "Breakfast",
+    "description": "Fluffy pancakes with maple syrup, butter, and fresh berries",
+    "price": 750,
+    "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&h=400&fit=crop"
+  },
+  {
+    "id": 15,
+    "name": "Avocado Toast",
+    "category": "Breakfast",
+    "description": "Fresh avocado on sourdough with poached eggs and spices",
+    "price": 600,
+    "image": "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&h=400&fit=crop"
+  }
+]
+
