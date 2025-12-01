@@ -28,7 +28,7 @@ export default function CategoriesPage(): React.ReactElement {
     try {
       setLoading(true);
       const response = await api.getCategories();
-      if (response.success && response.data) {
+      if (response.success && response.data && Array.isArray(response.data)) {
         setCategories(response.data);
       }
     } catch (err) {

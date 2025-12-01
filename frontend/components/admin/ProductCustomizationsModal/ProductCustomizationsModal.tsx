@@ -1,17 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import api from "@/lib/api";
+import api, { CustomizationType } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import "./ProductCustomizationsModal.css";
-
-interface CustomizationType {
-  id: number;
-  name: string;
-  display_name: string;
-  type: "single" | "multiple";
-  is_required: boolean;
-}
 
 interface ProductCustomizationsModalProps {
   productId: number;
@@ -46,14 +38,14 @@ export const ProductCustomizationsModal: React.FC<ProductCustomizationsModalProp
       
       // Fetch all available customization types
       const typesResponse = await api.getCustomizationTypes();
-      if (typesResponse.success && typesResponse.data) {
+      if (typesResponse.success && typesResponse.data && Array.isArray(typesResponse.data)) {
         setCustomizationTypes(typesResponse.data);
       }
 
       // Fetch current product customizations
       const productCustomizationsResponse = await api.getProductCustomizations(productId);
-      if (productCustomizationsResponse.success && productCustomizationsResponse.data) {
-        const currentTypes = productCustomizationsResponse.data.map((c: any) => c.type_id);
+      if (productCustomizationsResponse.success && productCustomizationsResponse.data && Array.isArray(productCustomizationsResponse.data)) {
+        const currentTypes = productCustomizationsResponse.data.map((c) => c.type_id);
         setSelectedTypes(currentTypes);
       }
     } catch (error) {

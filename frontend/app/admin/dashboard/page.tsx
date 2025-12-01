@@ -46,7 +46,7 @@ export default function DashboardPage(): React.ReactElement {
           setStats(statsResponse.data);
         }
 
-        if (ordersResponse.success && ordersResponse.data) {
+        if (ordersResponse.success && ordersResponse.data && Array.isArray(ordersResponse.data)) {
           // Get first 5 orders
           const orders = ordersResponse.data.slice(0, 5);
           setRecentOrders(orders);

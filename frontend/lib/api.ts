@@ -8,6 +8,62 @@ interface ApiResponse<T> {
   count?: number;
 }
 
+export interface Category {
+  id: number;
+  name: string;
+}
+
+export interface OrderStats {
+  total_orders: number;
+  pending_orders: number;
+  completed_orders: number;
+  total_revenue: number;
+}
+
+export interface Order {
+  id: number;
+  order_number: string;
+  customer_name: string;
+  customer_phone: string;
+  customer_address: string;
+  customer_email?: string;
+  total: number;
+  status: string;
+  created_at: string;
+  notes?: string;
+  items?: Array<{
+    product_name: string;
+    quantity: number;
+    price: number;
+    subtotal: number;
+  }>;
+}
+
+export interface CustomizationType {
+  id: number;
+  name: string;
+  display_name: string;
+  type: "single" | "multiple";
+  is_required: boolean;
+}
+
+export interface CustomizationOption {
+  id: number;
+  customization_type_id: number;
+  name: string;
+  display_name: string;
+  price: number;
+  is_default: boolean;
+}
+
+export interface ProductCustomization {
+  type_id: number;
+  type_name: string;
+  display_name: string;
+  type: "single" | "multiple";
+  is_required: boolean;
+}
+
 class ApiClient {
   private baseURL: string;
 
@@ -156,15 +212,15 @@ class ApiClient {
 
   // Customizations
   async getCustomizationTypes() {
-    return this.request("/customizations/types");
+    return this.request<CustomizationType[]>("/customizations/types");
   }
 
   async getCustomizationOptions(typeId: number) {
-    return this.request(`/customizations/types/${typeId}/options`);
+    return this.request<CustomizationOption[]>(`/customizations/types/${typeId}/options`);
   }
 
   async getProductCustomizations(productId: number) {
-    return this.request(`/customizations/products/${productId}`);
+    return this.request<ProductCustomization[]>(`/customizations/products/${productId}`);
   }
 
   async updateProductCustomizations(productId: number, customizationTypeIds: number[]) {
@@ -176,7 +232,7 @@ class ApiClient {
 
   // Categories
   async getCategories() {
-    return this.request("/categories");
+    return this.request<Category[]>("/categories");
   }
 
   async createCategory(name: string) {
@@ -209,15 +265,15 @@ class ApiClient {
 
   async getOrders(status?: string) {
     const query = status ? `?status=${status}` : "";
-    return this.request(`/orders${query}`);
+    return this.request<Order[]>(`/orders${query}`);
   }
 
   async getOrderStats() {
-    return this.request("/orders/stats");
+    return this.request<OrderStats>("/orders/stats");
   }
 
   async getOrder(id: number) {
-    return this.request(`/orders/${id}`);
+    return this.request<Order>(`/orders/${id}`);
   }
 
   async updateOrderStatus(id: number, status: string) {

@@ -6,7 +6,7 @@ import { Footer } from "@/components/sections/Footer/Footer";
 import { CheckoutForm } from "@/components/sections/Checkout/CheckoutForm";
 import { useCart } from "@/context/CartContext";
 
-export default function CheckoutPage(): React.ReactElement {
+export default function CheckoutPage(): React.ReactElement | null {
   const { cartItems } = useCart();
   const router = useRouter();
 

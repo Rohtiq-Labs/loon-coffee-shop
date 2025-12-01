@@ -2,31 +2,12 @@
 
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/admin/DashboardLayout/DashboardLayout";
-import api from "@/lib/api";
+import api, { Order } from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
 import { useToast } from "@/context/ToastContext";
 import "./orders.css";
 
 type OrderStatus = "Pending" | "Processing" | "Completed" | "Cancelled";
-
-interface Order {
-  id: number;
-  order_number: string;
-  customer_name: string;
-  customer_phone: string;
-  customer_address: string;
-  customer_email?: string;
-  total: number;
-  status: OrderStatus;
-  created_at: string;
-  notes?: string;
-  items?: Array<{
-    product_name: string;
-    quantity: number;
-    price: number;
-    subtotal: number;
-  }>;
-}
 
 const ORDER_STATUSES: OrderStatus[] = ["Pending", "Processing", "Completed", "Cancelled"];
 
