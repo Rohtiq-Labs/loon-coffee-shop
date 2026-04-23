@@ -1,4 +1,14 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+import { normalizeImageUrl } from "./utils";
+
+const getApiBaseUrl = (): string => {
+  if (process.env.NODE_ENV === "development") {
+    return "http://localhost:5000/api";
+  }
+
+  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 interface ApiResponse<T> {
   success: boolean;
@@ -315,10 +325,19 @@ class ApiClient {
     const data = await response.json();
     // Return full URL for the uploaded image
     if (data.data?.url) {
+      let imageUrl = data.data.url;
+      
+      // Normalize the URL using the utility function
+      imageUrl = normalizeImageUrl(imageUrl);
+      
+      // If it's already a full URL, use it as-is
+      if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+        return imageUrl;
+      }
+      
+      // Otherwise, prepend the base URL (without /api)
       const baseUrl = this.baseURL.replace("/api", "");
-      return data.data.url.startsWith("http")
-        ? data.data.url
-        : `${baseUrl}${data.data.url}`;
+      return `${baseUrl}${imageUrl}`;
     }
     throw new Error("Invalid response from server");
   }

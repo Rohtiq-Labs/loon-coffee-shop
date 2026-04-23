@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, getApiBaseUrl, normalizeImageUrl } from "@/lib/utils";
 import api from "@/lib/api";
 import { ProductModal } from "@/components/sections/ProductModal/ProductModal";
 import "./ProductListing.css";
@@ -15,6 +15,9 @@ interface Product {
   description: string;
   price: number;
   image: string;
+  discount_percentage?: number | null;
+  discounted_price?: number | null;
+  is_discount_active?: boolean;
 }
 
 export const ProductListing: React.FC = () => {
@@ -33,14 +36,25 @@ export const ProductListing: React.FC = () => {
         const response = await api.getProducts();
         if (response.success && response.data && Array.isArray(response.data)) {
           // Map image URLs to include full backend URL
-          const productsWithImages = response.data.map((product: Product) => ({
-            ...product,
-            image: product.image?.startsWith("http")
-              ? product.image
-              : product.image?.startsWith("/uploads")
-              ? `${process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") || "http://localhost:5000"}${product.image}`
-              : product.image || "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=600&h=400&fit=crop",
-          }));
+          const productsWithImages = response.data.map((product: Product) => {
+            let imageUrl = product.image || "";
+            
+            // Normalize the URL
+            imageUrl = normalizeImageUrl(imageUrl);
+            
+            // If it's already a full URL, use it as-is
+            if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+              return { ...product, image: imageUrl };
+            }
+            
+            // If it starts with /uploads, prepend the API base URL
+            if (imageUrl.startsWith("/uploads")) {
+              const baseUrl = getApiBaseUrl();
+              return { ...product, image: `${baseUrl}${imageUrl}` };
+            }
+            
+            return { ...product, image: imageUrl };
+          });
           setProducts(productsWithImages);
         }
         setError(null);
@@ -77,6 +91,20 @@ export const ProductListing: React.FC = () => {
   const handleCloseModal = (): void => {
     setIsModalOpen(false);
     setSelectedProduct(null);
+  };
+
+  const handleAddToCartClick = (e: React.MouseEvent<HTMLButtonElement>, product: Product): void => {
+    e.stopPropagation();
+    
+    addToCart(
+      {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+      },
+      1
+    );
   };
 
   const categoryMap: Record<string, string> = {
@@ -146,23 +174,41 @@ export const ProductListing: React.FC = () => {
                     <div
                       className="product-image"
                       style={{
-                        backgroundImage: `url(${product.image})`,
+                        backgroundImage: `url(${normalizeImageUrl(product.image)})`,
                       }}
                     ></div>
                     <div className="product-info">
+                      {product.is_discount_active && (
+                        <span className="product-sale-badge">Sale</span>
+                      )}
                       <h4 className="product-name">{product.name}</h4>
                       <p className="product-description">{product.description || "Delicious coffee product"}</p>
                       <div className="product-footer">
-                        <span className="product-price">
-                          {formatPrice(parseFloat(product.price.toString()))}
-                        </span>
+                        <div className="product-price-container">
+                          {product.is_discount_active && product.discounted_price ? (
+                            <>
+                              <span className="product-price original-price">
+                                {formatPrice(parseFloat(product.price.toString()))}
+                              </span>
+                              <span className="product-price discounted-price">
+                                {formatPrice(parseFloat(product.discounted_price.toString()))}
+                              </span>
+                              {product.discount_percentage && (
+                                <span className="product-discount-badge">
+                                  -{product.discount_percentage}%
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="product-price">
+                              {formatPrice(parseFloat(product.price.toString()))}
+                            </span>
+                          )}
+                        </div>
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleProductClick(product);
-                          }}
+                          onClick={(e) => handleAddToCartClick(e, product)}
                           className="add-to-cart-btn"
-                          aria-label={`View ${product.name} details`}
+                          aria-label={`Add ${product.name} to cart`}
                         >
                           <svg
                             width="20"

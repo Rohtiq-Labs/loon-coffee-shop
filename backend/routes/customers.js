@@ -9,7 +9,11 @@ const router = express.Router();
 // @access  Private/Admin
 router.get("/", protect, async (req, res) => {
   try {
-    const { search, limit = 100, offset = 0 } = req.query;
+    const { search } = req.query;
+    const limitValue = parseInt(req.query.limit, 10);
+    const offsetValue = parseInt(req.query.offset, 10);
+    const limit = isNaN(limitValue) ? 100 : Math.max(1, limitValue);
+    const offset = isNaN(offsetValue) ? 0 : Math.max(0, offsetValue);
 
     let query = `
       SELECT c.*,
@@ -28,8 +32,7 @@ router.get("/", protect, async (req, res) => {
       params.push(searchTerm, searchTerm, searchTerm);
     }
 
-    query += " GROUP BY c.id ORDER BY last_order_date DESC LIMIT ? OFFSET ?";
-    params.push(parseInt(limit), parseInt(offset));
+    query += ` GROUP BY c.id ORDER BY last_order_date DESC LIMIT ${limit} OFFSET ${offset}`;
 
     const [customers] = await pool.execute(query, params);
 

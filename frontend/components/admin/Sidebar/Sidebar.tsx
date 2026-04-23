@@ -3,6 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAdminUi } from "@/context/AdminUiContext";
+import { useLanguage } from "@/context/LanguageContext";
 import "./Sidebar.css";
 
 interface NavItem {
@@ -13,10 +15,12 @@ interface NavItem {
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
+  const { isSidebarCollapsed, isMobileSidebarOpen, closeMobileSidebar, toggleSidebarCollapsed } = useAdminUi();
+  const { t } = useLanguage();
 
   const navItems: NavItem[] = [
     {
-      label: "Dashboard",
+      label: t.admin.nav.dashboard,
       path: "/admin/dashboard",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -28,7 +32,7 @@ export const Sidebar: React.FC = () => {
       ),
     },
     {
-      label: "Products",
+      label: t.admin.nav.products,
       path: "/admin/products",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -39,7 +43,7 @@ export const Sidebar: React.FC = () => {
       ),
     },
     {
-      label: "Categories",
+      label: t.admin.nav.categories,
       path: "/admin/categories",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -48,7 +52,7 @@ export const Sidebar: React.FC = () => {
       ),
     },
     {
-      label: "Orders",
+      label: t.admin.nav.orders,
       path: "/admin/orders",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -59,7 +63,7 @@ export const Sidebar: React.FC = () => {
       ),
     },
     {
-      label: "Customers",
+      label: t.admin.nav.customers,
       path: "/admin/customers",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -70,7 +74,7 @@ export const Sidebar: React.FC = () => {
       ),
     },
     {
-      label: "Settings",
+      label: t.admin.nav.settings,
       path: "/admin/settings",
       icon: (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -82,10 +86,33 @@ export const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="admin-sidebar">
+    <>
+      <div
+        className={`admin-sidebar-overlay ${isMobileSidebarOpen ? "open" : ""}`}
+        onClick={closeMobileSidebar}
+        aria-hidden={!isMobileSidebarOpen}
+      />
+      <aside
+        className={`admin-sidebar ${isMobileSidebarOpen ? "mobile-open" : ""} ${isSidebarCollapsed ? "collapsed" : ""}`}
+      >
       <div className="sidebar-header">
-        <h2>Loon Coffee</h2>
-        <p>Admin Panel</p>
+        <div className="sidebar-brand">
+          <div className="sidebar-logo" aria-hidden="true">LC</div>
+          <div className="sidebar-brand-text">
+            <h2>{t.admin.brandName}</h2>
+            <p>{t.admin.panelLabel}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="sidebar-collapse-btn"
+          onClick={toggleSidebarCollapsed}
+          aria-label={isSidebarCollapsed ? t.admin.sidebar.expandAriaLabel : t.admin.sidebar.collapseAriaLabel}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
       </div>
       <nav className="sidebar-nav">
         {navItems.map((item) => {
@@ -96,6 +123,7 @@ export const Sidebar: React.FC = () => {
               href={item.path}
               className={`nav-item ${isActive ? "active" : ""}`}
               aria-label={item.label}
+              onClick={closeMobileSidebar}
             >
               <span className="nav-icon">{item.icon}</span>
               <span className="nav-label">{item.label}</span>
@@ -103,7 +131,8 @@ export const Sidebar: React.FC = () => {
           );
         })}
       </nav>
-    </aside>
+      </aside>
+    </>
   );
 };
 

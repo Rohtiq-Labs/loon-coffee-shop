@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, normalizeImageUrl } from "@/lib/utils";
 import api from "@/lib/api";
 import "./ProductModal.css";
 
@@ -13,6 +13,9 @@ interface Product {
   price: number;
   image: string;
   customizations?: CustomizationType[];
+  discount_percentage?: number | null;
+  discounted_price?: number | null;
+  is_discount_active?: boolean;
 }
 
 interface CustomizationType {
@@ -249,7 +252,8 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         price: roundedUnitPrice,
         image: displayProduct.image,
       },
-      quantity
+      quantity,
+      true
     );
 
     onClose();
@@ -286,13 +290,31 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             <div className="product-modal-left">
               <div
                 className="product-modal-image"
-                style={{ backgroundImage: `url(${displayProduct.image})` }}
+                style={{ backgroundImage: `url(${normalizeImageUrl(displayProduct.image)})` }}
               />
               <div className="product-modal-info">
                 <h2 className="product-modal-name">{displayProduct.name}</h2>
-                <p className="product-modal-price">
-                  {formatPrice(displayProduct.price)}
-                </p>
+                <div className="product-modal-price-container">
+                  {displayProduct.is_discount_active && displayProduct.discounted_price ? (
+                    <>
+                      <p className="product-modal-price original-price">
+                        {formatPrice(displayProduct.price)}
+                      </p>
+                      <p className="product-modal-price discounted-price">
+                        {formatPrice(displayProduct.discounted_price)}
+                      </p>
+                      {displayProduct.discount_percentage && (
+                        <span className="product-modal-discount-badge">
+                          -{displayProduct.discount_percentage}% OFF
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <p className="product-modal-price">
+                      {formatPrice(displayProduct.price)}
+                    </p>
+                  )}
+                </div>
                 <p className="product-modal-description">
                   {displayProduct.description || "Delicious coffee product"}
                 </p>

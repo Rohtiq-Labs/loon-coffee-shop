@@ -4,7 +4,7 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, normalizeImageUrl } from "@/lib/utils";
 import "./CartSidebar.css";
 
 export const CartSidebar: React.FC = () => {
@@ -47,7 +47,7 @@ export const CartSidebar: React.FC = () => {
                     <div
                       className="cart-item-image"
                       style={{
-                        backgroundImage: `url(${item.image || "/images/placeholder.jpg"})`,
+                        backgroundImage: `url(${normalizeImageUrl(item.image) || "/images/placeholder.jpg"})`,
                       }}
                     ></div>
                     <div className="cart-item-details">

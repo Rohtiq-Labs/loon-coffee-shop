@@ -24,8 +24,8 @@ router.post("/image", protect, (req, res) => {
       });
     }
 
-    // Return the file path/URL
-    const fileUrl = `/uploads/${req.file.filename}`;
+    const apiBaseUrl = process.env.API_BASE_URL || "http://api.looncoffee.rohtiqlabs.com";
+    const fileUrl = `${apiBaseUrl}/uploads/${req.file.filename}`;
 
     res.json({
       success: true,

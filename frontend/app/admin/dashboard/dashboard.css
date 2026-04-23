@@ -4,11 +4,25 @@
   gap: 2rem;
 }
 
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .page-title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #6f4e37;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 780;
+  color: var(--admin-text);
   margin: 0;
+  letter-spacing: 0.2px;
+}
+
+.page-subtitle {
+  margin: 0;
+  color: var(--admin-text-2);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 .stats-grid {
@@ -18,24 +32,21 @@
 }
 
 .stat-card {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 1.1rem;
   display: flex;
   align-items: center;
   gap: 1rem;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 .stat-icon {
-  font-size: 2.5rem;
-  line-height: 1;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(99, 91, 255, 0.1);
+  border: 1px solid rgba(99, 91, 255, 0.22);
+  color: rgba(2, 6, 23, 0.8);
 }
 
 .stat-content {
@@ -44,29 +55,39 @@
 
 .stat-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--admin-text-2);
   margin: 0 0 0.5rem;
 }
 
 .stat-value {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #333;
+  color: var(--admin-text);
   margin: 0;
 }
 
 .dashboard-section {
-  background: white;
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 1.25rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .section-title {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #6f4e37;
-  margin: 0 0 1.5rem;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.section-meta {
+  color: var(--admin-text-3);
+  font-size: 0.9rem;
 }
 
 .table-container {
@@ -79,33 +100,33 @@
 }
 
 .orders-table thead {
-  background: #f5f5dc;
+  background: rgba(2, 6, 23, 0.02);
 }
 
 .orders-table th {
-  padding: 1rem;
+  padding: 0.75rem 0.9rem;
   text-align: left;
   font-weight: 600;
-  color: #6f4e37;
-  border-bottom: 2px solid #e0e0e0;
+  color: var(--admin-text-2);
+  border-bottom: 1px solid var(--admin-border);
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .orders-table td {
-  padding: 1rem;
-  border-bottom: 1px solid #e0e0e0;
-  color: #333;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
 }
 
 .orders-table tbody tr:hover {
-  background: #f9f9f9;
+  background: rgba(2, 6, 23, 0.02);
 }
 
 .order-id {
   font-weight: 600;
-  color: #6f4e37;
+  color: var(--admin-primary-2);
   font-family: monospace;
 }
 
@@ -117,13 +138,13 @@
 
 .customer-name {
   font-weight: 600;
-  color: #333;
+  color: var(--admin-text);
   margin: 0;
 }
 
 .customer-phone {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--admin-text-3);
   margin: 0;
 }
 
@@ -136,15 +157,16 @@
 .order-item-badge {
   display: inline-block;
   padding: 0.25rem 0.75rem;
-  background: #f5f5dc;
-  border-radius: 4px;
+  background: rgba(2, 6, 23, 0.02);
+  border: 1px solid var(--admin-border);
+  border-radius: 999px;
   font-size: 0.85rem;
-  color: #6f4e37;
+  color: var(--admin-text-2);
 }
 
 .order-total {
   font-weight: 600;
-  color: #6f4e37;
+  color: var(--admin-text);
 }
 
 .status-badge {
@@ -154,44 +176,138 @@
   font-size: 0.85rem;
   font-weight: 600;
   text-transform: capitalize;
+  border: 1px solid transparent;
 }
 
 .status-pending {
-  background: #fff3cd;
-  color: #856404;
+  background: rgba(245, 158, 11, 0.16);
+  color: rgba(245, 158, 11, 0.95);
+  border-color: rgba(245, 158, 11, 0.22);
 }
 
 .status-processing {
-  background: #cfe2ff;
-  color: #084298;
+  background: rgba(56, 189, 248, 0.14);
+  color: rgba(56, 189, 248, 0.92);
+  border-color: rgba(56, 189, 248, 0.22);
 }
 
 .status-completed {
-  background: #d1e7dd;
-  color: #0f5132;
+  background: rgba(34, 197, 94, 0.14);
+  color: rgba(34, 197, 94, 0.92);
+  border-color: rgba(34, 197, 94, 0.22);
 }
 
 .status-cancelled {
-  background: #f8d7da;
-  color: #842029;
+  background: rgba(239, 68, 68, 0.14);
+  color: rgba(239, 68, 68, 0.92);
+  border-color: rgba(239, 68, 68, 0.22);
 }
 
 .order-date {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--admin-text-3);
 }
 
-.loading-state,
-.error-state,
-.empty-state {
-  text-align: center;
-  padding: 3rem 1rem;
-  color: #666;
-  font-size: 1.1rem;
+.state-card {
+  padding: 1.25rem 1.25rem;
+  border-radius: var(--admin-radius-lg);
+  border: 1px solid var(--admin-border);
+  background: rgba(255, 255, 255, 0.65);
 }
 
-.error-state {
-  color: #dc3545;
+.state-title {
+  font-weight: 750;
+  color: var(--admin-text);
+  margin-bottom: 0.35rem;
+}
+
+.state-text {
+  color: var(--admin-text-2);
+  line-height: 1.55;
+}
+
+.stat-skeleton {
+  transform: none !important;
+}
+
+.stat-skel-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  flex: 0 0 auto;
+}
+
+.stat-skel-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.stat-skel-line {
+  height: 10px;
+}
+
+.stat-skel-line-lg {
+  height: 16px;
+  width: 52%;
+}
+
+.table-skel-title {
+  height: 16px;
+  width: 180px;
+  margin-bottom: 1rem;
+}
+
+.table-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.table-skel-row {
+  height: 14px;
+}
+
+@media (max-width: 640px) {
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table tr {
+    border: 1px solid var(--admin-border);
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: var(--admin-radius-md);
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .admin-table td {
+    border-bottom: none;
+    padding: 0.55rem 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    color: var(--admin-text-3);
+    font-weight: 650;
+    flex: 0 0 auto;
+  }
+
+  .order-items {
+    justify-content: flex-end;
+  }
 }
 
 @media (max-width: 768px) {

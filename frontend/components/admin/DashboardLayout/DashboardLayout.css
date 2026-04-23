@@ -1,17 +1,33 @@
 .admin-dashboard {
   min-height: 100vh;
-  background: #f5f5dc;
+  background:
+    radial-gradient(1400px 650px at 12% 0%, rgba(99, 91, 255, 0.12), transparent 55%),
+    radial-gradient(900px 520px at 85% 20%, rgba(2, 132, 199, 0.08), transparent 55%),
+    var(--admin-bg);
+  color: var(--admin-text);
 }
 
 .admin-main {
-  margin-left: 260px;
-  margin-top: 70px;
+  margin-left: 280px;
+  margin-top: 76px;
   min-height: calc(100vh - 70px);
-  padding: 2rem;
+  padding: 1.25rem;
+}
+
+.admin-dashboard.sidebar-collapsed .admin-main {
+  margin-left: 92px;
+}
+
+.admin-dashboard.sidebar-collapsed .admin-content {
+  max-width: 1320px;
+}
+
+.admin-dashboard.sidebar-collapsed .admin-topbar {
+  left: 92px;
 }
 
 .admin-content {
-  max-width: 1400px;
+  max-width: var(--admin-content-max);
   margin: 0 auto;
 }
 

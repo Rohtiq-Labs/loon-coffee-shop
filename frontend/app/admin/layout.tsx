@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AdminUiProvider } from "@/context/AdminUiContext";
 import "./admin.css";
 
 const AdminLayoutContent: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -44,7 +45,9 @@ export default function AdminLayout({
   return (
     <AuthProvider>
       <LanguageProvider>
-        <AdminLayoutContent>{children}</AdminLayoutContent>
+        <AdminUiProvider>
+          <AdminLayoutContent>{children}</AdminLayoutContent>
+        </AdminUiProvider>
       </LanguageProvider>
     </AuthProvider>
   );

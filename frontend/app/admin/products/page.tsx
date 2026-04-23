@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/admin/DashboardLayout/DashboardLayout";
 import { ProductCustomizationsModal } from "@/components/admin/ProductCustomizationsModal/ProductCustomizationsModal";
 import api from "@/lib/api";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, getApiBaseUrl, normalizeImageUrl } from "@/lib/utils";
 import { useToast } from "@/context/ToastContext";
 import "./products.css";
 
@@ -17,6 +17,11 @@ interface Product {
   price: number;
   image: string;
   stock: number;
+  discount_percentage?: number | null;
+  discount_start_date?: string | null;
+  discount_end_date?: string | null;
+  discounted_price?: number | null;
+  is_discount_active?: boolean;
 }
 
 interface Category {
@@ -37,6 +42,9 @@ export default function ProductsPage(): React.ReactElement {
     price: "",
     image: "",
     stock: "100",
+    discount_percentage: "",
+    discount_start_date: "",
+    discount_end_date: "",
   });
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
@@ -62,14 +70,25 @@ export default function ProductsPage(): React.ReactElement {
       const response = await api.getProducts();
       if (response.success && response.data && Array.isArray(response.data)) {
         // Map image URLs
-        const productsWithImages = response.data.map((product: Product) => ({
-          ...product,
-          image: product.image?.startsWith("http")
-            ? product.image
-            : product.image?.startsWith("/uploads")
-            ? `${process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") || "http://localhost:5000"}${product.image}`
-            : product.image || "",
-        }));
+        const productsWithImages = response.data.map((product: Product) => {
+          let imageUrl = product.image || "";
+          
+          // Normalize the URL
+          imageUrl = normalizeImageUrl(imageUrl);
+          
+          // If it's already a full URL, use it as-is
+          if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+            return { ...product, image: imageUrl };
+          }
+          
+          // If it starts with /uploads, prepend the API base URL
+          if (imageUrl.startsWith("/uploads")) {
+            const baseUrl = getApiBaseUrl();
+            return { ...product, image: `${baseUrl}${imageUrl}` };
+          }
+          
+          return { ...product, image: imageUrl };
+        });
         setProducts(productsWithImages);
       }
     } catch (err) {
@@ -106,6 +125,9 @@ export default function ProductsPage(): React.ReactElement {
       price: "",
       image: "",
       stock: "100",
+      discount_percentage: "",
+      discount_start_date: "",
+      discount_end_date: "",
     });
     setError(null);
     setImageUploadMode("url");
@@ -116,6 +138,15 @@ export default function ProductsPage(): React.ReactElement {
 
   const handleEditProduct = (product: Product): void => {
     setEditingProduct(product);
+    
+    // Format dates for input fields (YYYY-MM-DDTHH:mm)
+    const formatDateForInput = (dateString: string | null | undefined): string => {
+      if (!dateString) return "";
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return "";
+      return date.toISOString().slice(0, 16);
+    };
+
     setFormData({
       name: product.name,
       category_id: product.category_id.toString(),
@@ -123,6 +154,9 @@ export default function ProductsPage(): React.ReactElement {
       price: product.price.toString(),
       image: product.image || "",
       stock: product.stock?.toString() || "100",
+      discount_percentage: product.discount_percentage?.toString() || "",
+      discount_start_date: formatDateForInput(product.discount_start_date),
+      discount_end_date: formatDateForInput(product.discount_end_date),
     });
     setError(null);
     setImageUploadMode("url");
@@ -203,6 +237,9 @@ export default function ProductsPage(): React.ReactElement {
         price: parseFloat(formData.price),
         image: imageUrl,
         stock: parseInt(formData.stock) || 100,
+        discount_percentage: formData.discount_percentage ? parseFloat(formData.discount_percentage) : null,
+        discount_start_date: formData.discount_start_date || null,
+        discount_end_date: formData.discount_end_date || null,
       };
 
       if (editingProduct) {
@@ -292,7 +329,7 @@ export default function ProductsPage(): React.ReactElement {
                     <div
                       className="product-image-cell"
                       style={{
-                        backgroundImage: `url(${product.image || "https://via.placeholder.com/60"})`,
+                        backgroundImage: `url(${normalizeImageUrl(product.image) || "https://via.placeholder.com/60"})`,
                       }}
                     ></div>
                   </td>
@@ -422,6 +459,58 @@ export default function ProductsPage(): React.ReactElement {
                     min="0"
                     required
                   />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="discount_percentage">
+                    Discount Percentage (%)
+                  </label>
+                  <input
+                    type="number"
+                    id="discount_percentage"
+                    value={formData.discount_percentage}
+                    onChange={(e) =>
+                      setFormData({ ...formData, discount_percentage: e.target.value })
+                    }
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    placeholder="e.g., 20 for 20% off"
+                  />
+                  <small className="form-hint">
+                    Enter a percentage (0-100) to apply a discount
+                  </small>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="discount_start_date">
+                    Discount Start Date
+                  </label>
+                  <input
+                    type="datetime-local"
+                    id="discount_start_date"
+                    value={formData.discount_start_date}
+                    onChange={(e) =>
+                      setFormData({ ...formData, discount_start_date: e.target.value })
+                    }
+                  />
+                  <small className="form-hint">
+                    Optional: When the discount should start
+                  </small>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="discount_end_date">
+                    Discount End Date
+                  </label>
+                  <input
+                    type="datetime-local"
+                    id="discount_end_date"
+                    value={formData.discount_end_date}
+                    onChange={(e) =>
+                      setFormData({ ...formData, discount_end_date: e.target.value })
+                    }
+                  />
+                  <small className="form-hint">
+                    Optional: When the discount should end
+                  </small>
                 </div>
                 <div className="form-group">
                   <label htmlFor="description">

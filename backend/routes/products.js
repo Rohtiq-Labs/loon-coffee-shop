@@ -36,10 +36,35 @@ router.get("/", async (req, res) => {
 
     const [products] = await pool.execute(query, params);
 
+    // Calculate discounted prices for products
+    const now = new Date();
+    const productsWithDiscount = products.map((product) => {
+      let discountedPrice = product.price;
+      let isDiscountActive = false;
+
+      if (product.discount_percentage) {
+        const startDate = product.discount_start_date ? new Date(product.discount_start_date) : null;
+        const endDate = product.discount_end_date ? new Date(product.discount_end_date) : null;
+
+        // Check if discount is active
+        if ((!startDate || now >= startDate) && (!endDate || now <= endDate)) {
+          isDiscountActive = true;
+          discountedPrice = product.price * (1 - product.discount_percentage / 100);
+          discountedPrice = Math.round(discountedPrice * 100) / 100; // Round to 2 decimal places
+        }
+      }
+
+      return {
+        ...product,
+        discounted_price: isDiscountActive ? discountedPrice : null,
+        is_discount_active: isDiscountActive,
+      };
+    });
+
     res.json({
       success: true,
-      count: products.length,
-      data: products,
+      count: productsWithDiscount.length,
+      data: productsWithDiscount,
     });
   } catch (error) {
     console.error("Get products error:", error);
@@ -121,6 +146,25 @@ router.get("/:id", async (req, res) => {
     // Convert to array
     product.customizations = Object.values(customizationMap);
 
+    // Calculate discounted price
+    let discountedPrice = product.price;
+    let isDiscountActive = false;
+
+    if (product.discount_percentage) {
+      const now = new Date();
+      const startDate = product.discount_start_date ? new Date(product.discount_start_date) : null;
+      const endDate = product.discount_end_date ? new Date(product.discount_end_date) : null;
+
+      if ((!startDate || now >= startDate) && (!endDate || now <= endDate)) {
+        isDiscountActive = true;
+        discountedPrice = product.price * (1 - product.discount_percentage / 100);
+        discountedPrice = Math.round(discountedPrice * 100) / 100;
+      }
+    }
+
+    product.discounted_price = isDiscountActive ? discountedPrice : null;
+    product.is_discount_active = isDiscountActive;
+
     res.json({
       success: true,
       data: product,
@@ -147,6 +191,9 @@ router.post(
     body("description").optional(),
     body("image").optional(),
     body("stock").optional().isInt({ min: 0 }),
+    body("discount_percentage").optional().isFloat({ min: 0, max: 100 }).withMessage("Discount must be between 0 and 100"),
+    body("discount_start_date").optional().isISO8601().withMessage("Invalid start date format"),
+    body("discount_end_date").optional().isISO8601().withMessage("Invalid end date format"),
   ],
   async (req, res) => {
     try {
@@ -159,7 +206,7 @@ router.post(
         });
       }
 
-      const { name, category_id, description, price, image, stock } = req.body;
+      const { name, category_id, description, price, image, stock, discount_percentage, discount_start_date, discount_end_date } = req.body;
 
       // Verify category exists
       const [categories] = await pool.execute(
@@ -175,9 +222,19 @@ router.post(
       }
 
       const [result] = await pool.execute(
-        `INSERT INTO products (name, category_id, description, price, image, stock) 
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [name, category_id, description || null, price, image || null, stock || 100]
+        `INSERT INTO products (name, category_id, description, price, image, stock, discount_percentage, discount_start_date, discount_end_date) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          name,
+          category_id,
+          description || null,
+          price,
+          image || null,
+          stock || 100,
+          discount_percentage || null,
+          discount_start_date || null,
+          discount_end_date || null
+        ]
       );
 
       const [newProduct] = await pool.execute(
@@ -226,7 +283,7 @@ router.put(
       }
 
       const { id } = req.params;
-      const { name, category_id, description, price, image, stock, is_active } = req.body;
+      const { name, category_id, description, price, image, stock, is_active, discount_percentage, discount_start_date, discount_end_date } = req.body;
 
       // Check if product exists
       const [products] = await pool.execute(
@@ -272,6 +329,18 @@ router.put(
       if (is_active !== undefined) {
         updates.push("is_active = ?");
         params.push(is_active);
+      }
+      if (discount_percentage !== undefined) {
+        updates.push("discount_percentage = ?");
+        params.push(discount_percentage || null);
+      }
+      if (discount_start_date !== undefined) {
+        updates.push("discount_start_date = ?");
+        params.push(discount_start_date || null);
+      }
+      if (discount_end_date !== undefined) {
+        updates.push("discount_end_date = ?");
+        params.push(discount_end_date || null);
       }
 
       if (updates.length === 0) {

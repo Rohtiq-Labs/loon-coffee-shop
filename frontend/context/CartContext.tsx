@@ -13,7 +13,7 @@ export interface CartItem {
 interface CartContextType {
   cartItems: CartItem[];
   isCartOpen: boolean;
-  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number, openCartSidebar?: boolean) => void;
   removeFromCart: (id: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   openCart: () => void;
@@ -40,7 +40,7 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
 
-  const addToCart = useCallback((item: Omit<CartItem, "quantity">, quantity: number = 1) => {
+  const addToCart = useCallback((item: Omit<CartItem, "quantity">, quantity: number = 1, openCartSidebar: boolean = false) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((i) => i.id === item.id && i.name === item.name);
       if (existingItem) {
@@ -50,7 +50,9 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
       }
       return [...prevItems, { ...item, quantity }];
     });
-    setIsCartOpen(true);
+    if (openCartSidebar) {
+      setIsCartOpen(true);
+    }
   }, []);
 
   const removeFromCart = useCallback((id: number) => {

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { useLanguage } from "@/context/LanguageContext";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, normalizeImageUrl } from "@/lib/utils";
 import api from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import "./Checkout.css";
@@ -304,7 +304,7 @@ export const CheckoutForm: React.FC = () => {
                   <div
                     className="order-item-image"
                     style={{
-                      backgroundImage: `url(${item.image || "/images/placeholder.jpg"})`,
+                      backgroundImage: `url(${normalizeImageUrl(item.image) || "/images/placeholder.jpg"})`,
                     }}
                   ></div>
                   <div className="order-item-details">

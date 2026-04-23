@@ -63,11 +63,42 @@
   line-height: 1.2;
 }
 
+.product-modal-price-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
 .product-modal-price {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--dark-forest);
-  margin-bottom: 1rem;
+  margin: 0;
+}
+
+.product-modal-price.original-price {
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.product-modal-price.discounted-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #dc3545;
+}
+
+.product-modal-discount-badge {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #dc3545;
+  background: #fee;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
 }
 
 .product-modal-description {

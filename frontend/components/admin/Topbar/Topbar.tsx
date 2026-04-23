@@ -3,10 +3,14 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useAdminUi } from "@/context/AdminUiContext";
+import { useLanguage } from "@/context/LanguageContext";
 import "./Topbar.css";
 
 export const Topbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const { toggleMobileSidebar, searchQuery, setSearchQuery } = useAdminUi();
+  const { t } = useLanguage();
   const router = useRouter();
   const [showMenu, setShowMenu] = useState<boolean>(false);
 
@@ -19,21 +23,40 @@ export const Topbar: React.FC = () => {
     <header className="admin-topbar">
       <div className="topbar-content">
         <div className="topbar-left">
-          <button className="mobile-menu-btn" aria-label="Toggle menu">
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            aria-label={t.admin.topbar.toggleMenuAriaLabel}
+            onClick={toggleMobileSidebar}
+          >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="3" y1="6" x2="21" y2="6" />
               <line x1="3" y1="12" x2="21" y2="12" />
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <h1 className="topbar-title">Admin Dashboard</h1>
+          <h1 className="topbar-title">{t.admin.topbar.title}</h1>
         </div>
         <div className="topbar-right">
+          <div className="topbar-search">
+            <svg className="topbar-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="topbar-search-input"
+              type="search"
+              placeholder={t.admin.topbar.searchPlaceholder}
+              aria-label={t.admin.topbar.searchAriaLabel}
+            />
+          </div>
           <div className="user-menu">
             <button
               className="user-menu-trigger"
               onClick={() => setShowMenu(!showMenu)}
-              aria-label="User menu"
+              aria-label={t.admin.topbar.userMenuAriaLabel}
             >
               <div className="user-avatar">
                 {user?.name.charAt(0).toUpperCase()}
@@ -56,7 +79,7 @@ export const Topbar: React.FC = () => {
                     <polyline points="16 17 21 12 16 7" />
                     <line x1="21" y1="12" x2="9" y2="12" />
                   </svg>
-                  Logout
+                  {t.admin.topbar.logout}
                 </button>
               </div>
             )}
